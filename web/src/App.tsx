@@ -1,29 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import {
-  BookOpen,
+  Bot,
   Code2,
-  Cpu,
-  Database,
-  FileSpreadsheet,
+  Crown,
+  Feather,
   Flame,
+  Gem,
   Lock,
   Moon,
   RotateCcw,
   ShieldAlert,
-  Sparkles,
   Sun,
+  Sunrise,
   Trophy,
   Unlock,
   CheckCircle2,
   CalendarDays,
   AlertTriangle,
   ChevronRight,
+  Wand2,
 } from 'lucide-react';
 import type { WorldId, WorldProgressSummary } from './types';
-import { useProgressStore, getRank } from './store/useProgressStore';
+import { useProgressStore, getRank, fireCelebration } from './store/useProgressStore';
 import { CODE_EXERCISES } from './data/exercises';
 import { WORLD_CONCEPTS } from './data/concepts';
 import { NOTEBOOK_CARDS } from './data/notebookCards';
+import { evaluateGuardians } from './data/guardians';
 import { ConceptGuide } from './components/ConceptGuide';
 import { CodePlayground } from './components/CodePlayground';
 import { EPSBuilder } from './components/EPSBuilder';
@@ -33,6 +35,7 @@ import { Mundo3Labs } from './components/Mundo3Labs';
 import { Mundo4Labs } from './components/Mundo4Labs';
 import { ExamArena } from './components/ExamArena';
 import { NotebookView } from './components/NotebookView';
+import { PortalView, GuardianUnlockModal } from './components/PortalView';
 
 type StudyWorldId = 'mundo1' | 'mundo2' | 'mundo3' | 'mundo4';
 
@@ -74,7 +77,7 @@ const WORLDS: WorldInfo[] = [
     subtitle: 'De cero a pensar como un ingeniero: Entrada, Proceso y Salida.',
     topics: 'T1.1, T1.2 y PA1',
     sprintDays: 'Días 1 y 2',
-    icon: <Sparkles className="w-4 h-4" />,
+    icon: <Feather className="w-4 h-4 text-sky-500" />,
     examFocus: 'Base directa para P1 del Examen 1 (1,5 puntos en diagrama y lógica básica)',
     survivalBullets: [
       'Todo programa se diseña primero con EPS (qué entra, qué calculas y qué sale) antes de escribir Python.',
@@ -92,7 +95,7 @@ const WORLDS: WorldInfo[] = [
     subtitle: 'El núcleo práctico de la asignatura: 8,5 puntos del Examen 1 salen de aquí.',
     topics: 'T2.1, T2.2, P2 a P4 y Boletín 2',
     sprintDays: 'Días 3 a 5',
-    icon: <Cpu className="w-4 h-4" />,
+    icon: <Flame className="w-4 h-4 text-orange-500" />,
     examFocus: 'Cubre P2 (while mínimo), P3 (filtrar int) y P4 (sumar listas sin librerías)',
     survivalBullets: [
       'Mutabilidad: list y dict se pasan por referencia; int, float, str y tuple son inmutables.',
@@ -110,7 +113,7 @@ const WORLDS: WorldInfo[] = [
     subtitle: 'Automatiza TXT, datos tabulares reales y flujos Word, Excel y PDF sin instalaciones.',
     topics: 'T3.1, T3.2, P5 y P6',
     sprintDays: 'Días 6 y 7',
-    icon: <FileSpreadsheet className="w-4 h-4" />,
+    icon: <Gem className="w-4 h-4 text-emerald-500" />,
     examFocus: 'Bloque principal del Examen 2 y recuperación global en procesamiento de archivos',
     survivalBullets: [
       'Usa pathlib.Path y encoding="utf-8" dentro de un bloque with open(...) as f: para garantizar compatibilidad entre sistemas.',
@@ -128,7 +131,7 @@ const WORLDS: WorldInfo[] = [
     subtitle: 'Conecta Python con el ERP empresarial y domina prompting profesional.',
     topics: 'T3.2 (Fechas y Odoo), T4.1, T4.2 y P7',
     sprintDays: 'Días 8 y 9',
-    icon: <Database className="w-4 h-4" />,
+    icon: <Bot className="w-4 h-4 text-teal-500" />,
     examFocus: 'Consumo real de Odoo 19 JSON/2, cálculo de vencimientos y framework RTCFR',
     survivalBullets: [
       'datetime.strptime(texto, "%Y-%m-%d") parsea fechas; timedelta(days=30) suma días; .strftime(...) formatea.',
@@ -146,7 +149,7 @@ const WORLDS: WorldInfo[] = [
     subtitle: 'Desbloqueo progresivo: accede a cada examen solo tras superar su bloque.',
     topics: 'Cazabugs T1 a T4, EXAMEN 1 y Recuperación Global',
     sprintDays: 'Días 10 a 12',
-    icon: <Trophy className="w-4 h-4" />,
+    icon: <Wand2 className="w-4 h-4 text-indigo-500" />,
     examFocus: 'Simulacros bloqueados hasta completar al 100 % los mundos previos',
     survivalBullets: [
       'Cada quiz Cazabugs se desbloquea al completar su mundo correspondiente (Mundo 1 a Mundo 4).',
@@ -163,7 +166,7 @@ const WORLDS: WorldInfo[] = [
     subtitle: 'En los exámenes escritos solo entra una libreta cosida o espiral escrita a mano.',
     topics: 'Normativa de examen y 16 fichas esenciales',
     sprintDays: 'Revisión diaria',
-    icon: <BookOpen className="w-4 h-4" />,
+    icon: <Sunrise className="w-4 h-4 text-amber-500" />,
     examFocus: 'Prohibidas hojas sueltas o código impreso. Prepara tus 16 fichas de puño y letra.',
     survivalBullets: [
       'Copia a mano cada una de las 16 fichas esenciales conforme superas los mundos.',
@@ -172,6 +175,18 @@ const WORLDS: WorldInfo[] = [
     ],
     commonTrap:
       'Dejar la libreta para la última noche o llevar folios sueltos grapados, ya que los retirarán al entrar al aula.',
+  },
+  {
+    id: 'coleccion',
+    shortName: 'Portal',
+    title: 'Portal de Guardianes: Colección UPV',
+    subtitle: 'Despierta a los 7 guardianes elementales superando mundos, libreta y simulacros.',
+    topics: '7 guardianes coleccionables',
+    sprintDays: 'Recompensas',
+    icon: <Crown className="w-4 h-4 text-fuchsia-500" />,
+    examFocus: 'Cada bloque completado revela un guardián nuevo en tu vitrina.',
+    survivalBullets: [],
+    commonTrap: '',
   },
 ];
 
@@ -210,6 +225,14 @@ export default function App() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [pythonVersion, setPythonVersion] = useState<string | null>(null);
   const [pythonOnline, setPythonOnline] = useState<boolean | null>(null);
+  const [seenGuardians, setSeenGuardians] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('prgn_seen_guardians_v1');
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', state.darkMode);
@@ -258,6 +281,35 @@ export default function App() {
     unlocks.exam1,
     unlocks.examGlobal,
   ].filter(Boolean).length;
+
+  const validCheckedNotebook = NOTEBOOK_CARDS.filter((c) => state.notebookChecked.includes(c.id)).length;
+  const guardians = evaluateGuardians({
+    worldProgress,
+    notebookCount: validCheckedNotebook,
+    notebookTotal: NOTEBOOK_CARDS.length,
+    examResults: state.examResults,
+  });
+  const unlockedGuardiansCount = guardians.filter((g) => g.unlocked).length;
+  const newlyUnlockedGuardian = guardians.find((g) => g.unlocked && !seenGuardians.includes(g.id)) ?? null;
+
+  useEffect(() => {
+    if (newlyUnlockedGuardian) {
+      fireCelebration();
+    }
+  }, [newlyUnlockedGuardian?.id]);
+
+  const markGuardianSeen = (id: string) => {
+    setSeenGuardians((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [...prev, id];
+      try {
+        localStorage.setItem('prgn_seen_guardians_v1', JSON.stringify(next));
+      } catch {
+        // Ignorar si almacenamiento está lleno
+      }
+      return next;
+    });
+  };
 
   const rank = getRank(state.xp);
   const rankPercent = rank.nextXp > 0 ? Math.min(100, Math.round((state.xp / rank.nextXp) * 100)) : 100;
@@ -469,6 +521,7 @@ export default function App() {
                 onClick={() => {
                   if (confirmReset) {
                     resetAllProgress();
+                    setSeenGuardians([]);
                     setConfirmReset(false);
                   } else {
                     setConfirmReset(true);
@@ -509,9 +562,11 @@ export default function App() {
                 percent = Math.round((unlockedArenaCount / 6) * 100);
                 lockedHint = unlockedArenaCount === 0;
               } else if (w.id === 'libreta') {
-                const validChecked = NOTEBOOK_CARDS.filter((c) => state.notebookChecked.includes(c.id)).length;
-                badgeText = `${validChecked}/${NOTEBOOK_CARDS.length}`;
-                percent = Math.round((validChecked / NOTEBOOK_CARDS.length) * 100);
+                badgeText = `${validCheckedNotebook}/${NOTEBOOK_CARDS.length}`;
+                percent = Math.round((validCheckedNotebook / NOTEBOOK_CARDS.length) * 100);
+              } else if (w.id === 'coleccion') {
+                badgeText = `${unlockedGuardiansCount}/${guardians.length}`;
+                percent = Math.round((unlockedGuardiansCount / guardians.length) * 100);
               }
 
               return (
@@ -596,42 +651,43 @@ export default function App() {
 
         {/* Main Stage */}
         <main className="lg:col-span-9 space-y-8 min-w-0">
-          {/* Direct World Header + Editorial Survival Grid (no eyebrow, no decorative badges, no nested boxes) */}
-          <section className="border-b border-[var(--border-hairline)] pb-6">
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[var(--ink-primary)]">
-              {activeWorldMeta.title}
-            </h2>
-            <p className="text-base text-[var(--ink-muted)] mt-1.5 max-w-[65ch]">{activeWorldMeta.subtitle}</p>
-            <p className="text-sm text-[var(--accent-primary)] font-medium mt-2">
-              {activeWorldMeta.topics} · {activeWorldMeta.sprintDays} · {activeWorldMeta.examFocus}
-            </p>
+          {activeWorld !== 'coleccion' && (
+            <section className="border-b border-[var(--border-hairline)] pb-6">
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[var(--ink-primary)]">
+                {activeWorldMeta.title}
+              </h2>
+              <p className="text-base text-[var(--ink-muted)] mt-1.5 max-w-[65ch]">{activeWorldMeta.subtitle}</p>
+              <p className="text-sm text-[var(--accent-primary)] font-medium mt-2">
+                {activeWorldMeta.topics} · {activeWorldMeta.sprintDays} · {activeWorldMeta.examFocus}
+              </p>
 
-            <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-panel)] overflow-hidden">
-              <div className="md:col-span-2 p-5">
-                <h3 className="text-sm font-bold text-[var(--ink-primary)] mb-2.5">
-                  Puntos clave para aprobar este bloque
-                </h3>
-                <ul className="space-y-2 text-sm text-[var(--ink-muted)] max-w-[65ch]">
-                  {activeWorldMeta.survivalBullets.map((b, i) => (
-                    <li key={i} className="flex items-start gap-2.5">
-                      <span className="text-[var(--accent-primary)] font-bold mt-0.5" aria-hidden="true">
-                        •
-                      </span>
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-panel)] overflow-hidden">
+                <div className="md:col-span-2 p-5">
+                  <h3 className="text-sm font-bold text-[var(--ink-primary)] mb-2.5">
+                    Puntos clave para aprobar este bloque
+                  </h3>
+                  <ul className="space-y-2 text-sm text-[var(--ink-muted)] max-w-[65ch]">
+                    {activeWorldMeta.survivalBullets.map((b, i) => (
+                      <li key={i} className="flex items-start gap-2.5">
+                        <span className="text-[var(--accent-primary)] font-bold mt-0.5" aria-hidden="true">
+                          •
+                        </span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-              <div className="p-5 bg-[var(--surface-tint)] border-t md:border-t-0 md:border-l border-[var(--border-hairline)]">
-                <h3 className="text-sm font-bold text-amber-800 dark:text-amber-300 mb-2 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0" />
-                  Error frecuente en examen
-                </h3>
-                <p className="text-sm text-[var(--ink-primary)] leading-relaxed">{activeWorldMeta.commonTrap}</p>
+                <div className="p-5 bg-[var(--surface-tint)] border-t md:border-t-0 md:border-l border-[var(--border-hairline)]">
+                  <h3 className="text-sm font-bold text-amber-800 dark:text-amber-300 mb-2 flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    Error frecuente en examen
+                  </h3>
+                  <p className="text-sm text-[var(--ink-primary)] leading-relaxed">{activeWorldMeta.commonTrap}</p>
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
 
           {/* World-Specific Interactive Labs & Challenges */}
           {activeWorld === 'mundo1' && (
@@ -740,8 +796,25 @@ export default function App() {
           {activeWorld === 'libreta' && (
             <NotebookView checkedIds={state.notebookChecked} onToggle={toggleNotebookCard} />
           )}
+
+          {activeWorld === 'coleccion' && (
+            <PortalView guardians={guardians} onNavigate={handleSelectWorld} />
+          )}
         </main>
       </div>
+
+      <GuardianUnlockModal
+        guardian={newlyUnlockedGuardian}
+        unlockedTotal={unlockedGuardiansCount}
+        totalGuardians={guardians.length}
+        onClose={() => {
+          if (newlyUnlockedGuardian) markGuardianSeen(newlyUnlockedGuardian.id);
+        }}
+        onOpenPortal={() => {
+          if (newlyUnlockedGuardian) markGuardianSeen(newlyUnlockedGuardian.id);
+          handleSelectWorld('coleccion');
+        }}
+      />
     </div>
   );
 }

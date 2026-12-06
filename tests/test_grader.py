@@ -391,6 +391,10 @@ class GraderAndServerTest(unittest.TestCase):
         self.assertIn("text/html", spa_index.headers.get("Content-Type", ""))
         self.assertIn('<div id="root"></div>', spa_index.text)
 
+        reward_img = requests.get(f"{self.base_url}/rewards/guardian_1_flujo.jpg", timeout=5)
+        self.assertEqual(reward_img.status_code, 200)
+        self.assertIn("image/jpeg", reward_img.headers.get("Content-Type", ""))
+
         odoo_state = requests.get(f"{self.base_url}/api/mock-odoo/state", timeout=5)
         self.assertEqual(odoo_state.status_code, 200)
         self.assertGreaterEqual(len(odoo_state.json()["partners"]), 5)

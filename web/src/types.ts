@@ -1,4 +1,4 @@
-export type WorldId = 'mundo1' | 'mundo2' | 'mundo3' | 'mundo4' | 'mundo5' | 'libreta';
+export type WorldId = 'mundo1' | 'mundo2' | 'mundo3' | 'mundo4' | 'mundo5' | 'libreta' | 'coleccion';
 
 export interface TestCaseResult {
   input: string;

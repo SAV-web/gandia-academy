@@ -212,6 +212,7 @@ export function useProgressStore() {
 
   const resetAllProgress = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('prgn_seen_guardians_v1');
     setState({
       completedActivities: [],
       savedCode: {},
