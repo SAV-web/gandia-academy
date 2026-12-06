@@ -1,0 +1,5 @@
+01 Nov - Cierre contable octubre completado sin incidencias.
+03 Nov - Reunión comercial con distribuidores de Valencia y Alicante.
+05 Nov - Ventas del día superan el objetivo mensual: 12500 €.
+08 Nov - Revisión de stock de portátiles y monitores en almacén.
+12 Nov - Facturación electrónica sincronizada con Odoo ERP.

@@ -1,0 +1,51 @@
+[
+  {
+    "nombre": "Ana",
+    "apellidos": "Martínez López",
+    "correo": "ana.martinez@ejemplo.com",
+    "provincia": "Valencia",
+    "deuda": 7250.50
+  },
+  {
+    "nombre": "Carlos",
+    "apellidos": "Gómez Ruiz",
+    "correo": "carlos.gomez@ejemplo.com",
+    "provincia": "Alicante",
+    "deuda": 9400.00
+  },
+  {
+    "nombre": "Lucía",
+    "apellidos": "Fernández Soler",
+    "correo": "lucia.fernandez@ejemplo.com",
+    "provincia": "Valencia",
+    "deuda": 12500.00
+  },
+  {
+    "nombre": "Javier",
+    "apellidos": "Pérez Navarro",
+    "correo": "javier.perez@ejemplo.com",
+    "provincia": "Valencia",
+    "deuda": 3200.00
+  },
+  {
+    "nombre": "Elena",
+    "apellidos": "Sánchez Torres",
+    "correo": "elena.sanchez@ejemplo.com",
+    "provincia": "Castellón",
+    "deuda": 6100.75
+  },
+  {
+    "nombre": "Miguel",
+    "apellidos": "Vidal Roca",
+    "correo": "miguel.vidal@ejemplo.com",
+    "provincia": "Valencia",
+    "deuda": 5800.00
+  },
+  {
+    "nombre": "Sofía",
+    "apellidos": "Ortega Gil",
+    "correo": "sofia.ortega@ejemplo.com",
+    "provincia": "Madrid",
+    "deuda": 1500.00
+  }
+]

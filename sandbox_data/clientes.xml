@@ -1,0 +1,20 @@
+<clientes>
+  <cliente>
+    <nombre>Ana</nombre>
+    <edad>35</edad>
+    <ciudad>Valencia</ciudad>
+    <activo>true</activo>
+  </cliente>
+  <cliente>
+    <nombre>Carlos</nombre>
+    <edad>42</edad>
+    <ciudad>Alicante</ciudad>
+    <activo>false</activo>
+  </cliente>
+  <cliente>
+    <nombre>Lucía</nombre>
+    <edad>29</edad>
+    <ciudad>Valencia</ciudad>
+    <activo>true</activo>
+  </cliente>
+</clientes>
